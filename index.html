@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <title>Pompom</title>
+  </head>
+  <body>
+    <main>
+      <header class="topbar">
+        <a class="brand" href="#"
+          ><span class="brand-icon" aria-hidden="true">✳</span> pompom</a
+        >
+        <span class="connection" id="connection">Connecting…</span>
+      </header>
+      <section class="intro" aria-labelledby="title">
+        <p class="eyebrow">A LITTLE MISSION CONTROL</p>
+        <h1 id="title">Your agents, at a glance<span>.</span></h1>
+        <p class="subtitle">Claude Code and Pi. One quiet place to keep up.</p>
+      </section>
+      <section class="stats" aria-label="Session counts">
+        <div>
+          <span class="stat-label">Running sessions</span
+          ><strong id="total">—</strong>
+        </div>
+        <div>
+          <span class="stat-label"><i class="dot busy"></i> Busy</span
+          ><strong id="busy">—</strong>
+        </div>
+        <div>
+          <span class="stat-label"
+            ><i class="dot waiting"></i> Waiting for you</span
+          ><strong id="waiting">—</strong>
+        </div>
+      </section>
+      <section aria-label="Active sessions">
+        <div class="section-heading">
+          <h2>Active sessions <span id="count"></span></h2>
+          <button id="refresh" type="button">↻ Refresh</button>
+        </div>
+        <div class="filters">
+          <label class="search"
+            ><span class="sr-only">Search sessions</span
+            ><input
+              id="search"
+              type="search"
+              placeholder="Search name, project, or preview…"
+          /></label>
+          <label
+            ><span class="sr-only">Agent</span
+            ><select id="provider">
+              <option value="all">All agents</option>
+              <option value="claude">Claude Code</option>
+              <option value="pi">Pi</option>
+            </select></label
+          >
+          <label
+            ><span class="sr-only">Status</span
+            ><select id="status">
+              <option value="all">All statuses</option>
+              <option value="busy">Busy</option>
+              <option value="waiting">Waiting</option>
+              <option value="unknown">Unknown</option>
+            </select></label
+          >
+        </div>
+        <p id="error" class="notice error" role="alert" hidden></p>
+        <p id="warnings" class="notice" role="status" hidden></p>
+        <div id="sessions" class="sessions"></div>
+        <div id="empty" class="empty" hidden>
+          <span aria-hidden="true">✳</span>
+          <h3>No running sessions</h3>
+          <p>Start Claude Code or Pi in a terminal. They’ll show up here.</p>
+        </div>
+        <p id="results" class="sr-only" role="status" aria-live="polite"></p>
+      </section>
+      <section id="chat-section" class="task-section" aria-labelledby="chats-heading">
+        <div class="section-heading"><h2 id="chats-heading">Chat in Pompom <span id="chat-count">—</span></h2><button id="new-chat" class="primary" type="button" disabled>+ New chat</button></div>
+        <p class="task-help">Start a conversation here, or choose Continue in Pompom on a connected session. Exit its terminal agent before taking control. Text-only; replies arrive when each CLI turn finishes.</p>
+        <p id="chat-service-error" class="notice error" role="alert" hidden></p>
+        <p id="chat-warning" class="notice" role="status" hidden></p>
+        <p id="chats-empty" class="empty" hidden>No chats yet. Start a new session or hand one off from the terminal.</p>
+        <div id="chat-layout" class="chat-layout" hidden>
+          <nav id="chat-list" aria-label="Conversations"></nav>
+          <div id="chat-pane" class="chat-pane">
+            <div class="section-heading"><div><h3 id="chat-title"></h3><p id="chat-project" class="project"></p></div><span id="chat-status" class="badge"></span></div>
+            <div class="task-actions"><button id="chat-stop" type="button" disabled>Stop turn</button><button id="chat-terminal" type="button" disabled>Continue in terminal</button><button id="chat-delete" class="danger" type="button" disabled>Delete chat</button></div>
+            <p id="chat-turn-error" class="notice error" role="alert" hidden></p>
+            <p id="chat-truncated" class="notice" hidden>Showing recent text messages only. Earlier/long messages may be omitted; full agent context remains in its transcript. Tool output and hidden reasoning are not rendered.</p>
+            <div id="chat-handoff" class="notice" hidden>
+              <p id="chat-handoff-help"></p>
+              <div id="chat-command-box" hidden><label>Resume command<textarea id="chat-command" readonly rows="3" spellcheck="false"></textarea></label><button id="chat-copy-command" type="button">Copy command</button></div>
+              <form id="chat-control-form"><label class="check-label"><input id="chat-control-trusted" type="checkbox" required /> Terminal agent has exited; I trust this conversation and project.</label><button id="chat-take-control" type="submit">Take control in Pompom</button></form>
+            </div>
+            <div id="chat-messages" class="chat-messages" role="log" aria-label="Conversation messages" aria-live="polite"></div>
+            <p id="chat-busy" class="task-help" role="status" hidden>Agent working… Replies appear when the turn finishes. You can Stop this owned turn.</p>
+            <form id="chat-compose"><label for="chat-prompt" class="sr-only">Message</label><textarea id="chat-prompt" rows="3" required maxlength="32768" placeholder="Send a message…"></textarea><div class="section-heading"><span class="task-help">Ctrl/⌘ Enter to send. Sends may spend credits and change files.</span><button id="chat-send" class="primary" type="submit" disabled>Send</button></div></form>
+          </div>
+        </div>
+      </section>
+      <section class="task-section" aria-labelledby="tasks-heading">
+        <div class="section-heading">
+          <h2 id="tasks-heading">
+            Scheduled tasks <span id="task-count">—</span>
+          </h2>
+          <button id="add-task" type="button" class="primary" disabled>
+            + New task
+          </button>
+        </div>
+        <p id="task-timezone" class="task-help">
+          Runs only while Pompom is open. Missed times are skipped.
+        </p>
+        <p id="task-error" class="notice error" role="alert" hidden></p>
+        <p id="task-warning" class="notice" role="status" hidden></p>
+        <div id="tasks" class="sessions"></div>
+        <p id="tasks-empty" class="empty" hidden>
+          No tasks yet. Set a prompt and let an agent handle the routine.
+        </p>
+      </section>
+      <details class="setup">
+        <summary>
+          Connect busy / waiting status and previews
+          <span aria-hidden="true">↗</span>
+        </summary>
+        <p>
+          From your Pompom checkout, run <code>npm run hooks:install</code>.
+          Then run <code>/reload</code> in Pi and restart Claude Code sessions.
+        </p>
+        <p>
+          Opt-in hooks update local metadata. Existing hooks are preserved;
+          Claude settings are backed up. Remove with
+          <code>npm run hooks:uninstall</code>.
+        </p>
+        <p>
+          Waiting means ready for input or awaiting an answer/approval. Unknown
+          means hooks aren’t connected. Previews contain up to 240 characters of
+          the latest text message; no tool output or hidden reasoning.
+        </p>
+      </details>
+      <footer>
+        <span>On your machine. Out of your way.</span
+        ><span>Local only · refreshes every 2s</span>
+      </footer>
+    </main>
+    <template id="session-template">
+      <article class="session">
+        <div class="session-header">
+          <span class="agent-icon" aria-hidden="true"></span>
+          <div class="session-title">
+            <span class="agent-label"></span>
+            <h3></h3>
+          </div>
+          <span class="badge"></span>
+        </div>
+        <p class="project"></p>
+        <div class="preview">
+          <span class="eyebrow">LATEST MESSAGE</span>
+          <p></p>
+        </div>
+        <div class="session-footer">
+          <span class="reason"></span><span class="process"></span>
+        </div>
+        <div class="task-actions"><button type="button" class="continue-chat" disabled>Continue in Pompom</button></div>
+      </article>
+    </template>
+    <template id="task-template">
+      <article class="session task">
+        <div class="session-header">
+          <div class="session-title">
+            <span class="agent-label"></span>
+            <h3></h3>
+          </div>
+          <span class="badge"></span>
+        </div>
+        <p class="project"></p>
+        <p class="task-prompt"></p>
+        <p class="task-next"></p>
+        <p class="task-last"></p>
+        <div class="task-actions">
+          <button type="button" data-action="run">Run now</button>
+          <button type="button" data-action="toggle">Enable</button>
+          <button type="button" data-action="edit">Edit</button>
+          <button type="button" data-action="delete" class="danger">
+            Delete
+          </button>
+        </div>
+        <details class="task-log">
+          <summary>Latest run output</summary>
+          <pre tabindex="0" aria-label="Latest run output"></pre>
+        </details>
+      </article>
+    </template>
+    <dialog id="task-dialog" aria-labelledby="task-dialog-title">
+      <form id="task-form">
+        <div class="section-heading">
+          <h2 id="task-dialog-title">New task</h2>
+          <button type="button" id="close-task" aria-label="Close task editor">
+            ✕
+          </button>
+        </div>
+        <input id="task-id" type="hidden" />
+        <div class="form-row">
+          <label
+            >Task name<input
+              id="task-name"
+              required
+              maxlength="120"
+              placeholder="Morning code review"
+          /></label>
+          <label
+            >Agent<select id="task-provider">
+              <option value="claude">Claude Code</option>
+              <option value="pi">Pi</option>
+            </select></label
+          >
+        </div>
+        <label
+          >Project folder<input
+            id="task-cwd"
+            required
+            placeholder="/absolute/path/to/trusted/project"
+            spellcheck="false"
+        /></label>
+        <label
+          >Prompt<textarea
+            id="task-prompt"
+            required
+            maxlength="32768"
+            rows="5"
+            placeholder="Review recent changes and summarize anything that needs attention."
+          ></textarea>
+        </label>
+        <label
+          >Frequency<select id="task-frequency">
+            <option value="interval">Every N minutes / hours</option>
+            <option value="daily">Every day</option>
+            <option value="weekly">Specific weekdays</option>
+          </select></label
+        >
+        <div id="task-interval-fields" class="form-row">
+          <label
+            >Every<input
+              id="task-interval"
+              type="number"
+              min="1"
+              max="525600"
+              step="1"
+              value="60"
+              required
+          /></label>
+          <label
+            >Unit<select id="task-unit">
+              <option value="minutes">Minutes</option>
+              <option value="hours">Hours</option>
+            </select></label
+          >
+        </div>
+        <label id="task-time-field" hidden
+          >Time (Mac local time)<input
+            id="task-time"
+            type="time"
+            step="60"
+            value="09:00"
+        /></label>
+        <fieldset id="task-days" hidden>
+          <legend>Run on</legend>
+          <label><input type="checkbox" value="1" /> Mon</label
+          ><label><input type="checkbox" value="2" /> Tue</label
+          ><label><input type="checkbox" value="3" /> Wed</label
+          ><label><input type="checkbox" value="4" /> Thu</label
+          ><label><input type="checkbox" value="5" /> Fri</label
+          ><label><input type="checkbox" value="6" /> Sat</label
+          ><label><input type="checkbox" value="7" /> Sun</label>
+        </fieldset>
+        <label class="check-label"
+          ><input id="task-enabled" type="checkbox" /> Enable automatic
+          runs</label
+        >
+        <p class="notice">
+          Runs use the agent’s configured account/model and can spend credits,
+          edit files, and execute commands. The project folder is not a sandbox.
+          No permission bypass: Claude denies actions needing approval; Pi uses
+          its configured tools and trust rules.
+        </p>
+        <label class="check-label"
+          ><input id="task-trusted" type="checkbox" required /> I trust this
+          prompt and project.</label
+        >
+        <p id="task-form-error" class="notice error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button id="cancel-task" type="button">Cancel</button
+          ><button id="save-task" class="primary" type="submit">
+            Save task
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="delete-task-dialog" aria-labelledby="delete-task-title">
+      <form method="dialog">
+        <h2 id="delete-task-title">Delete task?</h2>
+        <p id="delete-task-description"></p>
+        <p>
+          Removes the schedule and latest-run log. Agent sessions and file
+          changes are not deleted.
+        </p>
+        <div class="dialog-actions">
+          <button value="cancel">Cancel</button
+          ><button value="delete" class="danger">Delete task</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="new-chat-dialog" aria-labelledby="new-chat-title"><form id="new-chat-form">
+      <div class="section-heading"><h2 id="new-chat-title">New chat session</h2><button id="close-new-chat" type="button" aria-label="Close new chat">✕</button></div>
+      <label>Conversation name<input id="new-chat-name" required maxlength="120" placeholder="Work on authentication" /></label>
+      <label>Agent<select id="new-chat-provider"><option value="claude">Claude Code</option><option value="pi">Pi</option></select></label>
+      <label>Project folder<input id="new-chat-cwd" required spellcheck="false" placeholder="/absolute/path/to/trusted/project" /></label>
+      <p class="notice">Uses the CLI’s configured credentials/model. Messages can spend credits, edit files, and execute commands with your account’s permissions. The folder is not a sandbox. Claude denies actions requiring approval; Pi uses its configured tools and trust rules. No bypass flags.</p>
+      <label class="check-label"><input id="new-chat-trusted" type="checkbox" required /> I trust this project and the prompts I send.</label>
+      <p id="new-chat-error" class="notice error" role="alert" hidden></p>
+      <div class="dialog-actions"><button id="cancel-new-chat" type="button">Cancel</button><button id="create-chat" class="primary" type="submit">Create session</button></div>
+    </form></dialog>
+    <dialog id="delete-chat-dialog" aria-labelledby="delete-chat-title"><form method="dialog"><h2 id="delete-chat-title">Delete Pompom chat?</h2><p id="delete-chat-name"></p><p>Removes Pompom’s chat record and messages only. The agent’s transcript and file changes remain. A terminal agent is never stopped by deleting this record.</p><div class="dialog-actions"><button value="cancel">Cancel</button><button value="delete" class="danger">Delete chat</button></div></form></dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
