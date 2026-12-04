@@ -9,14 +9,8 @@
     "preview": "vite preview --host 127.0.0.1",
     "tauri": "tauri",
     "desktop": "tauri dev",
-    "hooks:install": "node integrations/setup.mjs install",
-    "hooks:uninstall": "node integrations/setup.mjs uninstall",
-    "test": "node --test integrations/*.test.mjs src/*.test.ts",
     "format": "prettier --write .",
     "check": "prettier --check . && tsc --noEmit"
-  },
-  "dependencies": {
-    "@tauri-apps/api": "^2.0.0"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.0.0",
