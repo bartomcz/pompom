@@ -37,7 +37,12 @@ jobs:
           cargo clippy --locked --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
 
       - name: Build Apple Silicon installer
-        run: npm run tauri -- build --target aarch64-apple-darwin --bundles dmg
+        run: npm run tauri -- build --target aarch64-apple-darwin --bundles app,dmg
+
+      - name: Verify app signature and installer
+        run: |
+          codesign --verify --deep --strict --verbose=2 src-tauri/target/aarch64-apple-darwin/release/bundle/macos/Pompom.app
+          hdiutil verify src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg
 
       - name: Publish GitHub release
         env:
@@ -47,4 +52,4 @@ jobs:
             src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg \
             --target "$GITHUB_SHA" \
             --title "Pompom build ${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT} (Apple Silicon)" \
-            --notes "Automated build from ${GITHUB_SHA}. Apple Silicon Macs only. Unsigned and not notarized; macOS Gatekeeper may block opening the app."
+            --notes "Automated build from ${GITHUB_SHA}. Apple Silicon Macs only. Ad-hoc signed and not notarized; macOS Gatekeeper may block opening the app."

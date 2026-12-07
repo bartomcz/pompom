@@ -90,12 +90,12 @@ Tests use temporary session fixtures and fake local agents, never paid model cal
 npm run tauri -- build
 ```
 
-Native bundles are written to `src-tauri/target/release/bundle/`. macOS bundles are unsigned; smooth public distribution needs signing/notarization.
+Native bundles are written to `src-tauri/target/release/bundle/`. macOS bundles use ad-hoc signing (`signingIdentity: "-"`) to seal the app's executable and resources without an Apple certificate. Smooth public distribution still needs Developer ID signing and Apple notarization.
 
 ### Automatic macOS releases
 
-Every push to `main` runs frontend and Rust checks, builds an Apple Silicon (`aarch64`) `.dmg`, and publishes it to [GitHub Releases](https://github.com/bartomcz/pompom/releases). Intel Macs are not supported by these downloads. Failed checks/builds do not publish a release.
+Every push to `main` runs frontend and Rust checks, builds an Apple Silicon (`aarch64`) `.dmg`, verifies the app signature and disk-image integrity, and publishes it to [GitHub Releases](https://github.com/bartomcz/pompom/releases). Intel Macs are not supported by these downloads. Failed checks/builds do not publish a release.
 
 The workflow is in [`.github/workflows/release.yml`](.github/workflows/release.yml). Tags use `build-<run number>-<attempt>` so each push and rerun gets a separate release without changing the app version. GitHub Actions must be enabled; publishing uses the built-in `GITHUB_TOKEN` with `contents: write`, with no additional secrets.
 
-Downloads are unsigned and not notarized. macOS Gatekeeper may block opening them. Only approve an exception in **System Settings → Privacy & Security** if you trust the release; do not disable Gatekeeper globally.
+Downloads are ad-hoc signed, not signed with an Apple Developer ID or notarized. macOS Gatekeeper may block opening them. Older releases without bundle signing can show an “app is damaged” error; replace those with a newer release. Only approve an exception in **System Settings → Privacy & Security** if you trust the release; do not disable Gatekeeper globally.
