@@ -1,3 +1,363 @@
+:root {
+  color-scheme: dark;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 13px;
+  color: #e4e6df;
+  background: #151718;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
 body {
   margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+button {
+  border: 1px solid #d2e59b;
+  border-radius: 6px;
+  background: #d2e59b;
+  color: #1b2114;
+  padding: 8px 12px;
+  cursor: pointer;
+  font-weight: 600;
+}
+button:hover {
+  filter: brightness(1.08);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+button.quiet {
+  color: #c9cfc5;
+  background: transparent;
+  border-color: #3b4139;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #d2e59b;
+  outline-offset: 3px;
+}
+input,
+select,
+textarea {
+  min-width: 0;
+  width: 100%;
+  padding: 10px;
+  background: #151718;
+  color: #e4e6df;
+  border: 1px solid #3b4139;
+  border-radius: 6px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.7px;
+}
+h2 {
+  font-size: 15px;
+  font-weight: 600;
+}
+.muted {
+  color: #969d92;
+}
+.small {
+  font-size: 12px;
+  line-height: 1.6;
+}
+#app {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  height: 100dvh;
+}
+aside {
+  background: #1c1f1d;
+  border-right: 1px solid #30362e;
+  padding: 20px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  padding: 0 4px;
+}
+.brand button {
+  font-size: 12px;
+}
+.search-label {
+  font-size: 11px;
+  color: #a4ac9d;
+  margin: 0 0 7px 2px;
+}
+#search {
+  margin-bottom: 20px;
+}
+.list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 3px 8px;
+  gap: 8px;
+}
+.list-heading h2 {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #a4ac9d;
+}
+.list-heading span {
+  font-size: 10px;
+  color: #969d92;
+}
+.list-heading button {
+  padding: 3px 6px;
+  font-size: 10px;
+}
+#open-terminals {
+  max-height: 28vh;
+  overflow-y: auto;
+  margin-bottom: 20px;
+  flex-shrink: 0;
+}
+#chat-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.list-empty {
+  padding: 8px 4px 14px;
+  line-height: 1.6;
+}
+details {
+  margin-bottom: 14px;
+}
+summary {
+  padding: 7px 4px;
+  cursor: pointer;
+  color: #b7c1ae;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.chat {
+  display: block;
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: left;
+  padding: 9px 10px;
+  margin: 2px 0;
+  color: #e4e6df;
+  font-weight: 400;
+}
+.chat:hover {
+  background: #262c25;
+}
+.chat[aria-pressed="true"] {
+  background: #2a3326;
+  border-color: #43523a;
+}
+.chat-title {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+}
+.chat-detail {
+  display: block;
+  margin-top: 5px;
+  font-size: 10px;
+  color: #969d92;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+aside footer {
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid #30362e;
+  font-size: 10px;
+}
+main {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.workspace-header {
+  min-height: 82px;
+  padding: 18px 24px;
+  border-bottom: 1px solid #30362e;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.heading {
+  flex: 1;
+  min-width: 0;
+}
+.heading h2,
+.heading p {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.heading p {
+  margin-top: 6px;
+  font-size: 11px;
+}
+.workspace-header button {
+  flex-shrink: 0;
+  font-size: 11px;
+}
+#notice {
+  padding: 10px 20px;
+  background: #293024;
+  border-bottom: 1px solid #43523a;
+  color: #d2e59b;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  max-height: 160px;
+  overflow-y: auto;
+}
+#notice.error {
+  color: #f0c3a9;
+  background: #342720;
+  border-color: #614536;
+}
+#terminal-area {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+.terminal-pane {
+  position: absolute;
+  inset: 0;
+  padding: 12px 10px 8px 16px;
+}
+.terminal-pane .xterm {
+  height: 100%;
+}
+#empty-state {
+  max-width: 500px;
+  margin: 15vh auto 0;
+  padding: 0 36px;
+}
+.eyebrow {
+  color: #a4b390;
+  font-size: 10px;
+  letter-spacing: 1.8px;
+}
+#empty-state h2 {
+  font-size: 28px;
+  letter-spacing: -0.8px;
+  margin: 16px 0;
+}
+#empty-state p {
+  line-height: 1.7;
+  color: #aeb6a7;
+  margin-bottom: 24px;
+}
+#empty-state button {
+  margin-bottom: 24px;
+}
+dialog {
+  background: #1e231e;
+  color: #e4e6df;
+  border: 1px solid #48533f;
+  border-radius: 12px;
+  max-width: 540px;
+  width: calc(100vw - 48px);
+  padding: 28px;
+  box-shadow: 0 20px 100px #0008;
+}
+dialog::backdrop {
+  background: #0009;
+}
+dialog h2 {
+  font-size: 20px;
+  margin-bottom: 20px;
+}
+dialog p {
+  line-height: 1.7;
+  margin-bottom: 18px;
+}
+dialog label {
+  display: block;
+  margin: 18px 0 8px;
+  font-size: 12px;
+}
+dialog input,
+dialog select,
+dialog textarea {
+  margin-bottom: 12px;
+}
+dialog fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+dialog textarea {
+  resize: vertical;
+  font-family: "SFMono-Regular", Consolas, monospace;
+}
+.form-error {
+  color: #f0c3a9;
+  overflow-wrap: anywhere;
+}
+#manage-profiles {
+  margin-top: 12px;
+}
+.dialog-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+@media (max-width: 820px) {
+  #app {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+  aside {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  .workspace-header {
+    padding: 16px;
+    flex-wrap: wrap;
+  }
+  .heading {
+    flex-basis: 100%;
+  }
+  #empty-state {
+    padding: 0 24px;
+  }
+  #empty-state h2 {
+    font-size: 24px;
+  }
 }

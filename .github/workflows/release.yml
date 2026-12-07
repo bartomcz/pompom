@@ -1,0 +1,50 @@
+name: Release macOS app
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+          components: rustfmt, clippy
+
+      - run: npm ci
+
+      - name: Check frontend
+        run: |
+          npm run check
+          npm test
+
+      - name: Check Rust
+        run: |
+          cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
+          cargo test --locked --manifest-path src-tauri/Cargo.toml
+          cargo clippy --locked --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
+
+      - name: Build Apple Silicon installer
+        run: npm run tauri -- build --target aarch64-apple-darwin --bundles dmg
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "build-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}" \
+            src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg \
+            --target "$GITHUB_SHA" \
+            --title "Pompom build ${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT} (Apple Silicon)" \
+            --notes "Automated build from ${GITHUB_SHA}. Apple Silicon Macs only. Unsigned and not notarized; macOS Gatekeeper may block opening the app."

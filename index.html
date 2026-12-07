@@ -6,7 +6,181 @@
     <title>Pompom</title>
   </head>
   <body>
-    <main id="app"></main>
+    <div id="app">
+      <aside aria-label="Conversations">
+        <header class="brand">
+          <h1>Pompom</h1>
+          <button id="new-chat">New chat</button>
+        </header>
+        <label class="search-label" for="search"
+          >Search chats and projects</label
+        >
+        <input
+          id="search"
+          type="search"
+          placeholder="Search chats or projects…"
+          autocomplete="off"
+        />
+        <div class="list-heading">
+          <h2>Open terminals</h2>
+          <span id="running-count">0 running</span>
+        </div>
+        <nav id="open-terminals" aria-label="Open terminals"></nav>
+        <div class="list-heading">
+          <h2>Saved conversations</h2>
+          <button id="refresh" class="quiet">Refresh</button>
+        </div>
+        <nav id="chat-list" aria-label="Saved conversations">
+          <p class="muted">Reading local sessions…</p>
+        </nav>
+        <button id="manage-profiles" class="quiet">Profiles</button>
+        <footer id="agent-status" class="muted"></footer>
+      </aside>
+      <main>
+        <header class="workspace-header">
+          <div class="heading">
+            <h2 id="workspace-title">Your coding conversations</h2>
+            <p id="workspace-project" class="muted">
+              Claude Code & Pi · local sessions
+            </p>
+          </div>
+          <button id="stop-terminal" class="quiet" hidden>Stop agent</button>
+          <button id="close-terminal" class="quiet" hidden>
+            Close terminal
+          </button>
+        </header>
+        <div id="notice" role="status" aria-live="polite" hidden></div>
+        <div id="terminal-area">
+          <section id="empty-state">
+            <span class="eyebrow">ONE PLACE TO PICK UP YOUR WORK</span>
+            <h2 id="empty-title">Choose a conversation</h2>
+            <p id="empty-description">
+              Open Claude Code or Pi in a real terminal, right here. Switching
+              chats keeps your agents running.
+            </p>
+            <button id="open-selected" hidden>Open conversation</button>
+            <p class="muted small">
+              Nothing starts until you open a chat. Uses your installed agent’s
+              current settings and native permission prompts.
+            </p>
+          </section>
+        </div>
+      </main>
+    </div>
+    <dialog id="new-dialog" aria-labelledby="new-title">
+      <form id="new-form">
+        <h2 id="new-title">New conversation</h2>
+        <label for="profile">Profile</label>
+        <select id="profile" name="profile" required></select>
+        <button type="button" id="edit-profiles" class="quiet">
+          Edit profiles
+        </button>
+        <p id="new-error" role="alert" class="form-error" hidden></p>
+        <label for="project">Project folder</label>
+        <input
+          id="project"
+          name="project"
+          list="projects"
+          placeholder="Absolute path to an existing folder"
+          required
+          autocomplete="off"
+        />
+        <datalist id="projects"></datalist>
+        <p class="muted small">
+          Agent runs with your account, profile arguments, and current settings.
+          No prompt is sent automatically. Profile arguments are saved for
+          resume.
+        </p>
+        <div class="dialog-actions">
+          <button type="button" id="cancel-new" class="quiet">Cancel</button
+          ><button type="submit" id="start-chat">Start chat</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="profiles-dialog" aria-labelledby="profiles-title">
+      <form id="profile-form">
+        <h2 id="profiles-title">Profiles</h2>
+        <fieldset id="profile-fields">
+          <label for="edit-profile">Saved profile</label>
+          <select id="edit-profile"></select>
+          <label for="profile-name">Name</label>
+          <input id="profile-name" required maxlength="80" autocomplete="off" />
+          <label for="profile-agent">Coding agent</label>
+          <select id="profile-agent">
+            <option value="claude">Claude Code</option>
+            <option value="pi">Pi</option>
+          </select>
+          <label for="profile-arguments">CLI arguments</label>
+          <textarea
+            id="profile-arguments"
+            rows="4"
+            maxlength="8192"
+            placeholder="--model opus --permission-mode plan"
+            aria-describedby="profile-help"
+            spellcheck="false"
+          ></textarea>
+          <p id="profile-help" class="muted small">
+            Arguments only, without executable. Quote values containing spaces.
+            No shell expansion. Known interactive options only; session,
+            storage, and non-interactive options are rejected. Changes affect
+            new chats only. Arguments are stored as plain text; use agent
+            authentication, not API keys here.
+          </p>
+          <p id="profile-error" role="alert" class="form-error" hidden></p>
+          <p id="profile-status" role="status" class="muted small" hidden></p>
+          <div class="dialog-actions">
+            <button type="button" id="delete-profile" class="quiet">
+              Delete profile
+            </button>
+            <button type="button" id="close-profiles" class="quiet">
+              Done
+            </button>
+            <button type="submit">Save profile</button>
+          </div>
+        </fieldset>
+      </form>
+    </dialog>
+    <dialog id="delete-profile-dialog" aria-labelledby="delete-profile-title">
+      <h2 id="delete-profile-title">Delete profile?</h2>
+      <p>
+        Existing chats keep their saved arguments. Profile cannot be restored.
+      </p>
+      <p id="delete-profile-error" role="alert" class="form-error" hidden></p>
+      <div class="dialog-actions">
+        <button id="cancel-delete-profile" class="quiet">Cancel</button>
+        <button id="confirm-delete-profile">Delete profile</button>
+      </div>
+    </dialog>
+    <dialog id="conflict-dialog" aria-labelledby="conflict-title">
+      <h2 id="conflict-title">Agent already running</h2>
+      <p id="conflict-description"></p>
+      <p class="muted small">
+        Takeover interrupts unfinished work. Completed file edits remain;
+        unpersisted output may be lost. Pompom never force-kills an external
+        agent. Resume uses the agent’s current configuration; custom flags from
+        the original terminal are not recovered unless Pompom saved a profile
+        snapshot.
+      </p>
+      <div class="dialog-actions">
+        <button id="cancel-conflict" class="quiet">Cancel</button
+        ><button id="retry-open" class="quiet">Retry after closing</button
+        ><button id="take-over" hidden>Take over in Pompom</button>
+      </div>
+    </dialog>
+    <dialog id="quit-dialog" aria-labelledby="quit-title">
+      <h2 id="quit-title">Stop agents and quit?</h2>
+      <p>
+        Agents running inside Pompom will receive a shutdown request. Unfinished
+        work may be interrupted. Saved conversations stay resumable.
+      </p>
+      <p class="muted small">
+        External agents are left alone. If shutdown fails, Pompom stays open.
+      </p>
+      <div class="dialog-actions">
+        <button id="cancel-quit" class="quiet">Keep working</button
+        ><button id="confirm-quit">Stop agents & quit</button>
+      </div>
+    </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
